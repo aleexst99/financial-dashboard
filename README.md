@@ -1,96 +1,129 @@
-# FinancialDashboard
+# Financial Dashboard
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Personal finance app built with **Angular 22 microfrontends** (Native Federation), an **Nx** monorepo and a **NestJS + PostgreSQL** API with JWT authentication.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+It is a portfolio project focused on architecture: independent frontends that are deployed separately and share a session, libraries and events. The interface is functional but not styled yet.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## Architecture
 
-## Run tasks
-
-To run tasks with Nx use:
-
-```sh
-npx nx <target> <project-name>
+```
+                 shell  (session, routing, notifications)
+                   │  loads at runtime
+     ┌─────────────┼──────────────┐
+ dashboard    transactions     profile
+     └─────────────┼──────────────┘
+                   │  HTTP + JWT
+              NestJS API  ──►  PostgreSQL
 ```
 
-For example:
+| Project | What it does |
+| --- | --- |
+| `apps/shell` | Host app: login, route guard, session state and the remote loader |
+| `apps/dashboard` | Remote: balance summary |
+| `apps/transactions` | Remote: transaction list with filters, and a form to add new ones |
+| `apps/profile` | Remote: profile form |
+| `apps/api` | REST API: auth, users and transactions |
+| `libs/shared-core` | Event bus used between microfrontends |
+| `libs/shared-transactions` | Transaction model and API client |
 
-```sh
-npx nx build myproject
+## Technical highlights
+
+- **Remotes loaded at runtime** from a manifest, so each one can be deployed without rebuilding the shell.
+- **Communication through an event bus.** When `transactions` creates a transaction, the shell shows a notification, and neither imports the other.
+- **Session state with NgRx** (Store and Effects). The guard waits for the saved session to be checked before it redirects, so reloading a page does not send you to the login.
+- **Refresh token rotation in the API.** Each refresh issues a new pair of tokens, and only a hash of the refresh token is stored.
+- **Virtual scrolling** (Angular CDK) and debounced reactive filters in the transaction list.
+- **Database migrations** with TypeORM, instead of automatic schema sync.
+- **Swagger documentation** generated from the API.
+
+## API
+
+All routes are under `/api`. The interactive documentation is at `/api/docs`.
+
+| Method and path | Purpose | Auth |
+| --- | --- | --- |
+| `POST /auth/register` | Create an account | No |
+| `POST /auth/login` | Get access and refresh tokens | No |
+| `POST /auth/refresh` | Rotate the tokens | Refresh token |
+| `POST /auth/logout` | Invalidate the refresh token | Yes |
+| `GET /auth/me` | Current user | Yes |
+| `GET /users/me` | Read the profile | Yes |
+| `PATCH /users/me` | Update the name | Yes |
+| `PATCH /users/me/password` | Change the password | Yes |
+| `GET /transactions` | List with filters and pagination | Yes |
+| `POST /transactions` | Create a transaction | Yes |
+
+## Run it locally
+
+Requires Node 22 and Docker.
+
+**1. Install the project and start the database and the API**
+
+```bash
+git clone https://github.com/aleexst99/financial-dashboard.git
+cd financial-dashboard
+npm ci
+docker compose up -d
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+**2. Create the tables**
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Add `apps/api/.env` with the development credentials from `docker-compose.yml`:
 
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-To install a new plugin you can use the `nx add` command. Here's an example of adding the React plugin:
-```sh
-npx nx add @nx/react
+```
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=financial_user
+DB_PASSWORD=financial_pass
+DB_NAME=financial_dashboard
 ```
 
-Use the plugin's generator to create new projects. For example, to create a new React app or library:
-
-```sh
-# Generate an app
-npx nx g @nx/react:app demo
-
-# Generate a library
-npx nx g @nx/react:lib some-lib
+```bash
+npm run migration:run
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+**3. Point the frontend to your machine**
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+The repository is configured for the deployed version. For local development, change these two files and do not commit the change:
 
-## Set up CI!
+- `libs/shared-transactions/src/lib/api-config.ts`: set `API_BASE_URL` to `http://localhost:3000/api`.
+- `apps/shell/public/federation.manifest.json`: use `http://localhost:4201/remoteEntry.json` for `dashboard`, `4202` for `transactions` and `4203` for `profile`.
 
-### Step 1
+**4. Start the frontends**
 
-To connect to Nx Cloud, run the following command:
+Run each one in its own terminal, with the shell last:
 
-```sh
-npx nx connect
+```bash
+npx nx serve dashboard      # http://localhost:4201
+npx nx serve transactions   # http://localhost:4202
+npx nx serve profile        # http://localhost:4203
+npx nx serve shell          # http://localhost:4200
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+There is no registration screen yet, so create a user from the terminal. The password needs at least 8 characters:
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+```bash
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"demo@example.com","password":"demo-password","name":"Demo"}'
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Tests
 
-## Install Nx Console
+```bash
+npx nx run-many -t test     # all projects
+npx nx test shell           # one project
+```
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+Unit tests use Jest and Angular Testing Library. GitHub Actions runs the tests and builds every project on each push and pull request to `main` and `dev`.
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Next steps
 
-## Useful links
+- Visual design for the shell and the remotes.
+- Registration screen and automatic token refresh in the frontend.
+- API URL and remotes configured by environment.
+- End-to-end tests; the current ones are the generated examples.
 
-Learn more:
+## Stack
 
-- [Learn more about this workspace setup](https://nx.dev/getting-started/intro#learn-nx?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Angular 22 · Native Federation · Nx · NgRx · RxJS · NestJS 11 · TypeORM · PostgreSQL · Jest · Docker · GitHub Actions
