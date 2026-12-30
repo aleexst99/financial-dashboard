@@ -1,26 +1,85 @@
-.balance-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1.5rem;
-  border-radius: 12px;
-  background: #1a1a2e;
-  color: white;
-  max-width: 320px;
+.summary {
+  &__title {
+    margin: 0 0 20px;
+    font: var(--mat-sys-headline-medium);
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  &__state {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.balance-card,
+.total-card {
+  gap: 8px;
+  padding: 24px;
 
   &__label {
-    font-size: 0.85rem;
-    opacity: 0.7;
+    font: var(--mat-sys-label-large);
   }
 
   &__amount {
-    font-size: 2rem;
-    font-weight: 700;
+    font: var(--mat-sys-headline-medium);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.balance-card {
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+.total-card__amount--income {
+  color: var(--app-income);
+}
+
+.total-card__amount--expense {
+  color: var(--app-expense);
+}
+
+.categories {
+  padding: 24px;
+
+  &__title {
+    margin: 0 0 16px;
+    font: var(--mat-sys-title-medium);
   }
 
-  &__source {
-    font-size: 0.7rem;
-    opacity: 0.5;
-    margin-top: 0.5rem;
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(80px, 140px) 1fr 100px;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__track {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  &__bar {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--mat-sys-primary);
+  }
+
+  &__amount {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
   }
 }

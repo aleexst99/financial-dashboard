@@ -1,9 +1,36 @@
-<div class="balance-card">
-  @if (loading()) {
-    <span class="balance-card__label">Cargando saldo...</span>
-  } @else {
-    <span class="balance-card__label">Saldo disponible</span>
-    <span class="balance-card__amount">{{ balance() | number:'1.2-2' }} {{ currency() }}</span>
-    <span class="balance-card__source">— servido desde Dashboard MFE (puerto 4201)</span>
-  }
-</div>
+@if (loading()) {
+  <p class="summary__state">Cargando saldo...</p>
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando saldo" />
+} @else if (failed()) {
+  <p class="summary__state" role="alert">No se ha podido cargar el resumen. Inténtalo de nuevo más tarde.</p>
+} @else {
+  <h1 class="summary__title">Resumen</h1>
+
+  <section class="summary__cards" aria-label="Totales">
+    <mat-card class="balance-card" appearance="filled">
+      <span class="balance-card__label">Saldo disponible</span>
+      <span class="balance-card__amount">{{ balance() | number:'1.2-2' }} {{ currency() }}</span>
+    </mat-card>
+    <mat-card class="total-card" appearance="outlined">
+      <span class="total-card__label">Ingresos</span>
+      <span class="total-card__amount total-card__amount--income">{{ income() | number:'1.2-2' }} {{ currency() }}</span>
+    </mat-card>
+    <mat-card class="total-card" appearance="outlined">
+      <span class="total-card__label">Gastos</span>
+      <span class="total-card__amount total-card__amount--expense">{{ expenses() | number:'1.2-2' }} {{ currency() }}</span>
+    </mat-card>
+  </section>
+
+  <mat-card class="categories" appearance="outlined">
+    <h2 class="categories__title">Gastos por categoría</h2>
+    @for (item of expensesByCategory(); track item.category) {
+      <div class="categories__row">
+        <span class="categories__name">{{ item.category }}</span>
+        <span class="categories__track"><span class="categories__bar" [style.width.%]="item.percent"></span></span>
+        <span class="categories__amount">{{ item.amount | number:'1.2-2' }} {{ currency() }}</span>
+      </div>
+    } @empty {
+      <p class="summary__state">Todavía no hay gastos registrados.</p>
+    }
+  </mat-card>
+}

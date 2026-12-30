@@ -1,5 +1,10 @@
 import { withNativeFederation, shareAll } from '@angular-architects/native-federation/config';
 
+// Material entry points that only the remotes use. The shell has to provide them too:
+// Material shares injection tokens across entry points, and if a remote brought its own
+// copy, those tokens would be duplicated and form fields would not find their control.
+const remoteOnlyMaterial = ['@angular/material/progress-bar', '@angular/material/select'];
+
 export default withNativeFederation({
   name: 'shell',
 
@@ -15,6 +20,15 @@ export default withNativeFederation({
         },
       },
     ),
+    ...Object.fromEntries(
+      remoteOnlyMaterial.map((entry) => [
+        entry,
+        // includeSecondaries keeps the entry even though the shell does not import it.
+        { singleton: true, strictVersion: true, requiredVersion: 'auto', build: 'package', includeSecondaries: true },
+      ]),
+    ),
+    // Locale data is a secondary entry point that shareAll leaves out.
+    '@angular/common/locales/es': { singleton: true, strictVersion: true, requiredVersion: 'auto', build: 'package' },
   },
 
   skip: [

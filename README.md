@@ -2,7 +2,7 @@
 
 Personal finance app built with **Angular 22 microfrontends** (Native Federation), an **Nx** monorepo and a **NestJS + PostgreSQL** API with JWT authentication.
 
-It is a portfolio project focused on architecture: independent frontends that are deployed separately and share a session, libraries and events. The interface is functional but not styled yet.
+It is a portfolio project focused on architecture: independent frontends that are deployed separately and share a session, libraries and events. The interface uses Angular Material, with one theme defined in the shell that the remotes inherit.
 
 ## Architecture
 
@@ -119,11 +119,10 @@ Unit tests use Jest and Angular Testing Library. GitHub Actions runs the tests a
 
 ## Next steps
 
-- Visual design for the shell and the remotes.
 - Registration screen and automatic token refresh in the frontend.
 - API URL and remotes configured by environment.
 - End-to-end tests; the current ones are the generated examples.
 
 ## Stack
 
-Angular 22 · Native Federation · Nx · NgRx · RxJS · NestJS 11 · TypeORM · PostgreSQL · Jest · Docker · GitHub Actions
+Angular 22 · Angular Material · Native Federation · Nx · NgRx · RxJS · NestJS 11 · TypeORM · PostgreSQL · Jest · Docker · GitHub Actions

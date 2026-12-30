@@ -1,1 +1,32 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+@use '@fontsource/roboto/400.css' as roboto-400;
+@use '@fontsource/roboto/500.css' as roboto-500;
+@use '@fontsource/roboto/700.css' as roboto-700;
+@use 'material-icons/iconfont/filled.css';
+
+// The remotes render inside this document, so they inherit these theme variables.
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$azure-palette, tertiary: mat.$green-palette),
+    typography: Roboto,
+    density: 0,
+  ));
+
+  --app-income: #1b7f4b;
+  --app-expense: #b3261e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}

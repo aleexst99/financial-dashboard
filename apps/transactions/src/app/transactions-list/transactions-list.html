@@ -1,33 +1,38 @@
-<div class="transactions-list">
+<mat-card class="transactions-list" appearance="outlined">
   <div class="transactions-list__filters">
-    <select [formControl]="typeControl">
-      <option value="">Todos</option>
-      <option value="income">Ingresos</option>
-      <option value="expense">Gastos</option>
-    </select>
-    <input type="text" [formControl]="categoryControl" placeholder="Filtrar por categoría..." />
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Tipo</mat-label>
+      <mat-select [formControl]="typeControl">
+        <mat-option value="">Todos</mat-option>
+        <mat-option value="income">Ingresos</mat-option>
+        <mat-option value="expense">Gastos</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Filtrar por categoría</mat-label>
+      <input matInput type="text" [formControl]="categoryControl" />
+    </mat-form-field>
   </div>
 
   @if (loading()) {
-    <p>Cargando transacciones...</p>
+    <p class="transactions-list__state">Cargando transacciones...</p>
+    <mat-progress-bar mode="indeterminate" aria-label="Cargando transacciones" />
   } @else if (transactions().length === 0) {
-    <p>No hay transacciones con estos filtros.</p>
+    <p class="transactions-list__state">No hay transacciones con estos filtros.</p>
   } @else {
-    <p class="transactions-list__total">Total: {{ total() }} transacciones</p>
-    <cdk-virtual-scroll-viewport itemSize="56" class="transactions-list__viewport">
-      <div
-        *cdkVirtualFor="let t of transactions(); trackBy: trackById"
-        class="transactions-list__item"
-        [class.expense]="t.type === 'expense'"
-        [class.income]="t.type === 'income'"
-      >
-        <span class="transactions-list__category">{{ t.category }}</span>
-        <span class="transactions-list__description">{{ t.description }}</span>
-        <span class="transactions-list__date">{{ t.date | date:'dd/MM/yyyy' }}</span>
-        <span class="transactions-list__amount">
+    <p class="transactions-list__state">Total: {{ total() }} transacciones</p>
+    <cdk-virtual-scroll-viewport itemSize="64" class="transactions-list__viewport">
+      <div *cdkVirtualFor="let t of transactions(); trackBy: trackById" class="transactions-list__item">
+        <div class="transactions-list__text">
+          <span class="transactions-list__category">{{ t.category }}</span>
+          <span class="transactions-list__description">
+            {{ t.date | date:'dd/MM/yyyy' }}@if (t.description) { · {{ t.description }} }
+          </span>
+        </div>
+        <span class="transactions-list__amount" [class.income]="t.type === 'income'">
           {{ t.type === 'expense' ? '-' : '+' }}{{ t.amount | currency:'EUR' }}
         </span>
       </div>
     </cdk-virtual-scroll-viewport>
   }
-</div>
+</mat-card>

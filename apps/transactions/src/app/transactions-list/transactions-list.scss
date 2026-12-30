@@ -1,4 +1,58 @@
-.transactions-list__viewport {
-  height: 400px;
-  width: 100%;
+.transactions-list {
+  padding: 24px;
+
+  &__filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  &__state {
+    margin: 16px 0 8px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  &__viewport {
+    height: 448px;
+  }
+
+  // The height must match itemSize in the template.
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding-right: 8px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__category {
+    font: var(--mat-sys-title-small);
+  }
+
+  &__description {
+    overflow: hidden;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__amount {
+    color: var(--app-expense);
+    font: var(--mat-sys-title-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &.income {
+      color: var(--app-income);
+    }
+  }
 }

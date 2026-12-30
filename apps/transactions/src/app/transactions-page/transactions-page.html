@@ -1,2 +1,6 @@
-<app-transaction-form (created)="list.reload()" />
-<app-transactions-list #list />
+<h1 class="transactions-page__title">Transacciones</h1>
+
+<div class="transactions-page">
+  <app-transaction-form (created)="list.reload()" />
+  <app-transactions-list #list />
+</div>

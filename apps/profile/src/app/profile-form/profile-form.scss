@@ -1,0 +1,39 @@
+.profile-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: 16px;
+
+  &__title {
+    margin: 0 0 20px;
+    font: var(--mat-sys-headline-medium);
+  }
+
+  &__section {
+    padding: 24px;
+  }
+
+  &__heading {
+    margin: 0 0 16px;
+    font: var(--mat-sys-title-medium);
+  }
+
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__success,
+  &__error {
+    margin: 0 0 8px;
+  }
+
+  &__success {
+    color: var(--app-income);
+  }
+
+  &__error {
+    color: var(--mat-sys-error);
+  }
+}
