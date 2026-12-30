@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { API_BASE_URL } from '@financial-dashboard/shared-transactions';
 import { BalanceSummary } from './balance-summary';
 
 describe('BalanceSummary', () => {
@@ -8,7 +9,7 @@ describe('BalanceSummary', () => {
   let httpMock: HttpTestingController;
 
   const matchTransactionsRequest = (req: { url: string }) =>
-    req.url.startsWith('http://localhost:3000/api/transactions');
+    req.url.startsWith(`${API_BASE_URL}/transactions`);
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
