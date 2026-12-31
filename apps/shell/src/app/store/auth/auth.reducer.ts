@@ -11,10 +11,9 @@ export const authReducer = createReducer(
     error: null,
   })),
 
-  on(AuthActions.loginSuccess, (state, { user, token }) => ({
+  on(AuthActions.loginSuccess, (state, { user }) => ({
     ...state,
     user,
-    token,
     isAuthenticated: true,
     loading: false,
     error: null,
@@ -31,6 +30,17 @@ export const authReducer = createReducer(
     ...state,
     sessionChecked: true,
   })),
+
+  on(AuthActions.sessionExpired, (state) =>
+    // A late response can arrive after the user has logged out: that is not an expired session.
+    state.sessionChecked && !state.isAuthenticated
+      ? state
+      : {
+          ...initialAuthState,
+          sessionChecked: true,
+          error: 'Tu sesión ha caducado. Vuelve a entrar.',
+        },
+  ),
 
   on(AuthActions.logout, () => ({
     ...initialAuthState,
