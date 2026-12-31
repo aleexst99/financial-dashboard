@@ -9,6 +9,7 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { appRoutes } from './app.routes';
 import { authReducer } from './store/auth/auth.reducer';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { wakeUpInterceptor } from './core/interceptors/wake-up.interceptor';
 import { AuthEffects } from './store/auth/auth.effects';
 import { AuthActions } from './store/auth/auth.actions';
 
@@ -19,7 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     { provide: LOCALE_ID, useValue: 'es' },
     provideRouter(appRoutes),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([wakeUpInterceptor, authInterceptor])),
     provideStore({
       auth: authReducer,
     }),

@@ -2,15 +2,17 @@ import { Component, inject } from '@angular/core';
 import { RouterModule, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { Store } from '@ngrx/store';
+import { ServerStatusService } from './core/services/server-status.service';
 import { AuthActions } from './store/auth/auth.actions';
 import { selectIsAuthenticated } from './store/auth/auth.selectors';
 import { EventBusService } from '@financial-dashboard/shared-core';
 
 @Component({
-  imports: [RouterModule, MatButtonModule, MatIconModule, MatToolbarModule],
+  imports: [RouterModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatToolbarModule],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -26,6 +28,7 @@ export class App {
     { path: '/transactions', label: 'Transacciones', icon: 'receipt_long' },
     { path: '/profile', label: 'Perfil', icon: 'person' },
   ];
+  protected readonly waking = inject(ServerStatusService).waking;
   protected readonly isAuthenticated = this.store.selectSignal(selectIsAuthenticated);
 
   constructor() {

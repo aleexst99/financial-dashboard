@@ -94,7 +94,17 @@
               "maximumError": "8kb"
             }
           ],
-          "outputHashing": "all"
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "apps/shell/src/environments/environment.ts",
+              "with": "apps/shell/src/environments/environment.prod.ts"
+            },
+            {
+              "replace": "libs/shared-transactions/src/lib/api-config.ts",
+              "with": "libs/shared-transactions/src/lib/api-config.prod.ts"
+            }
+          ]
         },
         "development": {
           "optimization": false,

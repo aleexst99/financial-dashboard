@@ -12,6 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { ServerStatusService } from '../core/services/server-status.service';
 
 @Component({
   selector: 'app-login',
@@ -34,6 +35,8 @@ export class Login {
   private readonly isAuthenticated = this.store.selectSignal(selectIsAuthenticated);
 
   constructor() {
+    inject(ServerStatusService).wakeUp();
+
     effect(() => {
       if (this.isAuthenticated()) {
         this.router.navigateByUrl('/dashboard');
