@@ -6,7 +6,8 @@
     "migration:generate": "TS_NODE_PROJECT=apps/api/tsconfig.app.json typeorm-ts-node-commonjs migration:generate -d apps/api/src/data-source.ts",
     "migration:run": "TS_NODE_PROJECT=apps/api/tsconfig.app.json typeorm-ts-node-commonjs migration:run -d apps/api/src/data-source.ts",
     "migration:revert": "TS_NODE_PROJECT=apps/api/tsconfig.app.json typeorm-ts-node-commonjs migration:revert -d apps/api/src/data-source.ts",
-    "migration:create": "typeorm-ts-node-commonjs migration:create"
+    "migration:create": "typeorm-ts-node-commonjs migration:create",
+    "seed:demo": "node tools/seed-demo.mjs"
   },
   "private": true,
   "devDependencies": {
