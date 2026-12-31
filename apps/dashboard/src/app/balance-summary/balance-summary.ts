@@ -1,7 +1,6 @@
 import { Component, computed, signal, inject, OnInit } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Transaction, TransactionsApiService } from '@financial-dashboard/shared-transactions';
 
 // The API returns 10 transactions by default, which is not enough to compute the totals.
@@ -10,7 +9,7 @@ const SUMMARY_LIMIT = 1000;
 @Component({
   selector: 'app-balance-summary',
   standalone: true,
-  imports: [DecimalPipe, MatCardModule, MatProgressBarModule],
+  imports: [DecimalPipe, MatCardModule],
   templateUrl: './balance-summary.html',
   styleUrl: './balance-summary.scss',
 })

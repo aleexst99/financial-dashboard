@@ -3,7 +3,7 @@ import { withNativeFederation, shareAll } from '@angular-architects/native-feder
 // Material entry points that only the remotes use. The shell has to provide them too:
 // Material shares injection tokens across entry points, and if a remote brought its own
 // copy, those tokens would be duplicated and form fields would not find their control.
-const remoteOnlyMaterial = ['@angular/material/progress-bar', '@angular/material/select'];
+const remoteOnlyMaterial = ['@angular/material/select'];
 
 export default withNativeFederation({
   name: 'shell',

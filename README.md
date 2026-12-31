@@ -4,6 +4,8 @@ Personal finance app built with **Angular 22 microfrontends** (Native Federation
 
 It is a portfolio project focused on architecture: independent frontends that are deployed separately and share a session, libraries and events. The interface uses Angular Material, with one theme defined in the shell that the remotes inherit.
 
+**Live demo:** [financial-dashboard-shell.onrender.com](https://financial-dashboard-shell.onrender.com) (access on request). The API runs on a free plan and can take up to a minute to wake up.
+
 ## Architecture
 
 ```
@@ -31,7 +33,9 @@ It is a portfolio project focused on architecture: independent frontends that ar
 - **Remotes loaded at runtime** from a manifest, so each one can be deployed without rebuilding the shell.
 - **Communication through an event bus.** When `transactions` creates a transaction, the shell shows a notification, and neither imports the other.
 - **Session state with NgRx** (Store and Effects). The guard waits for the saved session to be checked before it redirects, so reloading a page does not send you to the login.
-- **Refresh token rotation in the API.** Each refresh issues a new pair of tokens, and only a hash of the refresh token is stored.
+- **Refresh token rotation in the API.** Each refresh issues a new pair of tokens, and only a hash of the refresh token is stored. bcrypt only reads the first 72 bytes of its input, and two JWTs of the same user can start with the same 72, so the token goes through SHA-256 first. Without that step, an old token could be accepted as the current one.
+- **Cold starts handled.** The API sleeps on Render's free plan. The app wakes it up when the login opens, tells the user and retries, but never repeats a request that creates data.
+- **Local and production settings by build.** Production builds replace the API URL and the federation manifest through Angular's `fileReplacements`, so nothing has to be edited by hand.
 - **Virtual scrolling** (Angular CDK) and debounced reactive filters in the transaction list.
 - **Database migrations** with TypeORM, instead of automatic schema sync.
 - **Swagger documentation** generated from the API.
@@ -82,14 +86,7 @@ DB_NAME=financial_dashboard
 npm run migration:run
 ```
 
-**3. Point the frontend to your machine**
-
-The repository is configured for the deployed version. For local development, change these two files and do not commit the change:
-
-- `libs/shared-transactions/src/lib/api-config.ts`: set `API_BASE_URL` to `http://localhost:3000/api`.
-- `apps/shell/public/federation.manifest.json`: use `http://localhost:4201/remoteEntry.json` for `dashboard`, `4202` for `transactions` and `4203` for `profile`.
-
-**4. Start the frontends**
+**3. Start the frontends**
 
 Run each one in its own terminal, with the shell last:
 
@@ -120,7 +117,6 @@ Unit tests use Jest and Angular Testing Library. GitHub Actions runs the tests a
 ## Next steps
 
 - Registration screen and automatic token refresh in the frontend.
-- API URL and remotes configured by environment.
 - End-to-end tests; the current ones are the generated examples.
 
 ## Stack

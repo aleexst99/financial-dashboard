@@ -34,6 +34,44 @@
 .balance-card {
   background: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
+
+  &--negative {
+    background: var(--app-expense);
+    color: #fff;
+  }
+}
+
+.skeleton {
+  height: 104px;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    var(--mat-sys-surface-container-high) 25%,
+    var(--mat-sys-surface-container-lowest) 50%,
+    var(--mat-sys-surface-container-high) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+
+  &--tall {
+    height: 240px;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }
 
 .total-card__amount--income {
