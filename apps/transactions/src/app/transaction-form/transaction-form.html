@@ -1,39 +1,38 @@
-<form class="transaction-form" [formGroup]="form" (ngSubmit)="submit()">
-  <h3>Nueva transacción</h3>
+<mat-card class="transaction-form" appearance="outlined">
+  <h2 class="transaction-form__title">Nueva transacción</h2>
 
-  <label>
-    Importe
-    <input type="number" step="0.01" formControlName="amount" />
-  </label>
+  <form class="transaction-form__fields" [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Importe</mat-label>
+      <input matInput type="number" step="0.01" min="0.01" formControlName="amount" />
+      <span matTextSuffix>EUR</span>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo</mat-label>
+      <mat-select formControlName="type">
+        <mat-option value="expense">Gasto</mat-option>
+        <mat-option value="income">Ingreso</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Categoría</mat-label>
+      <input matInput type="text" formControlName="category" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Descripción</mat-label>
+      <input matInput type="text" formControlName="description" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha</mat-label>
+      <input matInput type="date" formControlName="date" />
+    </mat-form-field>
 
-  <label>
-    Tipo
-    <select formControlName="type">
-      <option value="expense">Gasto</option>
-      <option value="income">Ingreso</option>
-    </select>
-  </label>
+    @if (error()) {
+      <p class="transaction-form__error" role="alert">{{ error() }}</p>
+    }
 
-  <label>
-    Categoría
-    <input type="text" formControlName="category" />
-  </label>
-
-  <label>
-    Descripción
-    <input type="text" formControlName="description" />
-  </label>
-
-  <label>
-    Fecha
-    <input type="date" formControlName="date" />
-  </label>
-
-  <button type="submit" [disabled]="form.invalid || saving()">
-    {{ saving() ? 'Guardando...' : 'Añadir transacción' }}
-  </button>
-
-  @if (error()) {
-    <p class="transaction-form__error">{{ error() }}</p>
-  }
-</form>
+    <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+      {{ saving() ? 'Guardando...' : 'Añadir transacción' }}
+    </button>
+  </form>
+</mat-card>

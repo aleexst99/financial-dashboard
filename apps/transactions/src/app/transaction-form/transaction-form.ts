@@ -1,12 +1,24 @@
-import { Component, signal, inject, output } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, signal, inject, output, viewChild } from '@angular/core';
+import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TransactionsApiService, Transaction } from '@financial-dashboard/shared-transactions';
 import { EventBusService } from '@financial-dashboard/shared-core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-transaction-form',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   templateUrl: './transaction-form.html',
   styleUrl: './transaction-form.scss',
 })
@@ -16,6 +28,7 @@ export class TransactionForm {
   private readonly eventBus = inject(EventBusService);
 
   readonly created = output<void>();
+  private readonly formDirective = viewChild.required(FormGroupDirective);
 
   protected readonly form = this.fb.nonNullable.group({
     amount: [0, [Validators.required, Validators.min(0.01)]],
@@ -39,7 +52,8 @@ export class TransactionForm {
     this.transactionsApi.create(this.form.getRawValue()).subscribe({
       next: () => {
         this.saving.set(false);
-        this.form.reset({
+        // resetForm also clears the submitted state, so the empty form shows no errors.
+        this.formDirective().resetForm({
           amount: 0,
           type: 'expense',
           category: '',

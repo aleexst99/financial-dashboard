@@ -1,0 +1,17 @@
+.transactions-page {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+
+  &__title {
+    margin: 0 0 20px;
+    font: var(--mat-sys-headline-medium);
+  }
+}
+
+@media (max-width: 860px) {
+  .transactions-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

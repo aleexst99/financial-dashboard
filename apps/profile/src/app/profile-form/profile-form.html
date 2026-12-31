@@ -1,74 +1,66 @@
-<div class="profile-form">
-  @if (loadingProfile()) {
-    <p>Cargando perfil...</p>
-  } @else {
+<h1 class="profile-form__title">Perfil</h1>
 
-    <section class="profile-form__section">
-      <h3>Datos personales</h3>
-      <form [formGroup]="nameForm" (ngSubmit)="saveName()">
-        <label>
-          Nombre
-          <input type="text" formControlName="name" />
-        </label>
-
-        @if (nameForm.get('name')?.invalid && nameForm.get('name')?.touched) {
-          <p class="profile-form__error">
-            @if (nameForm.get('name')?.hasError('required')) {
-              El nombre es obligatorio.
-            }
-            @if (nameForm.get('name')?.hasError('minlength')) {
-              El nombre debe tener al menos 2 caracteres.
-            }
-          </p>
-        }
-
-        <button type="submit" [disabled]="nameForm.invalid || savingName()">
-          {{ savingName() ? 'Guardando...' : 'Guardar nombre' }}
-        </button>
+@if (loadingProfile()) {
+  <p>Cargando perfil...</p>
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando perfil" />
+} @else {
+  <div class="profile-form">
+    <mat-card class="profile-form__section" appearance="outlined">
+      <h2 class="profile-form__heading">Datos personales</h2>
+      <form class="profile-form__fields" [formGroup]="nameForm" (ngSubmit)="saveName()">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput type="text" formControlName="name" autocomplete="name" />
+          @if (nameForm.controls.name.hasError('required')) {
+            <mat-error>El nombre es obligatorio.</mat-error>
+          }
+          @if (nameForm.controls.name.hasError('minlength')) {
+            <mat-error>El nombre debe tener al menos 2 caracteres.</mat-error>
+          }
+        </mat-form-field>
 
         @if (nameSuccess()) {
-          <p class="profile-form__success">¡Nombre actualizado!</p>
-        }
-      </form>
-    </section>
-
-    <section class="profile-form__section">
-      <h3>Cambiar contraseña</h3>
-      <form [formGroup]="passwordForm" (ngSubmit)="savePassword()">
-        <label>
-          Contraseña actual
-          <input type="password" formControlName="currentPassword" />
-        </label>
-
-        <label>
-          Nueva contraseña
-          <input type="password" formControlName="newPassword" />
-        </label>
-
-        @if (passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched) {
-          <p class="profile-form__error">
-            @if (passwordForm.get('newPassword')?.hasError('required')) {
-              La nueva contraseña es obligatoria.
-            }
-            @if (passwordForm.get('newPassword')?.hasError('minlength')) {
-              Debe tener al menos 8 caracteres.
-            }
-          </p>
+          <p class="profile-form__success" role="status">¡Nombre actualizado!</p>
         }
 
-        <button type="submit" [disabled]="passwordForm.invalid || savingPassword()">
-          {{ savingPassword() ? 'Guardando...' : 'Cambiar contraseña' }}
+        <button mat-flat-button type="submit" [disabled]="nameForm.invalid || savingName()">
+          {{ savingName() ? 'Guardando...' : 'Guardar nombre' }}
         </button>
+      </form>
+    </mat-card>
+
+    <mat-card class="profile-form__section" appearance="outlined">
+      <h2 class="profile-form__heading">Cambiar contraseña</h2>
+      <form class="profile-form__fields" [formGroup]="passwordForm" (ngSubmit)="savePassword()">
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña actual</mat-label>
+          <input matInput type="password" formControlName="currentPassword" autocomplete="current-password" />
+          @if (passwordForm.controls.currentPassword.hasError('required')) {
+            <mat-error>La contraseña actual es obligatoria.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nueva contraseña</mat-label>
+          <input matInput type="password" formControlName="newPassword" autocomplete="new-password" />
+          @if (passwordForm.controls.newPassword.hasError('required')) {
+            <mat-error>La nueva contraseña es obligatoria.</mat-error>
+          }
+          @if (passwordForm.controls.newPassword.hasError('minlength')) {
+            <mat-error>Debe tener al menos 8 caracteres.</mat-error>
+          }
+        </mat-form-field>
 
         @if (passwordSuccess()) {
-          <p class="profile-form__success">¡Contraseña actualizada!</p>
+          <p class="profile-form__success" role="status">¡Contraseña actualizada!</p>
         }
-
         @if (passwordError()) {
-          <p class="profile-form__error">{{ passwordError() }}</p>
+          <p class="profile-form__error" role="alert">{{ passwordError() }}</p>
         }
-      </form>
-    </section>
 
-  }
-</div>
+        <button mat-flat-button type="submit" [disabled]="passwordForm.invalid || savingPassword()">
+          {{ savingPassword() ? 'Guardando...' : 'Cambiar contraseña' }}
+        </button>
+      </form>
+    </mat-card>
+  </div>
+}

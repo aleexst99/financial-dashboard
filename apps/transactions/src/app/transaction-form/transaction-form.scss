@@ -1,0 +1,19 @@
+.transaction-form {
+  padding: 24px;
+
+  &__title {
+    margin: 0 0 16px;
+    font: var(--mat-sys-title-medium);
+  }
+
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__error {
+    margin: 0 0 8px;
+    color: var(--mat-sys-error);
+  }
+}

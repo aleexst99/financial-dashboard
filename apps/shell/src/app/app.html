@@ -1,11 +1,27 @@
-<a routerLink="/login">Ir a Login</a>
-<a routerLink="/dashboard">Ir a Dashboard</a>
-<a routerLink="/transactions">Ir a Transacciones</a>
-<a routerLink="/profile">Ir a Perfil</a>
-@if (isAuthenticated()) {
-  <button (click)="logout()">Cerrar sesión</button>
-}
-@if (toastMessage()) {
-  <div class="toast">{{ toastMessage() }}</div>
-}
-<router-outlet></router-outlet>
+<mat-toolbar class="topbar">
+  <span class="topbar__brand">
+    <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+    <span class="topbar__name">Financial Dashboard</span>
+  </span>
+
+  @if (isAuthenticated()) {
+    <nav class="topbar__nav" aria-label="Principal">
+      @for (link of links; track link.path) {
+        <a
+          mat-button
+          [routerLink]="link.path"
+          routerLinkActive="topbar__link--active"
+          ariaCurrentWhenActive="page"
+        >
+          <mat-icon aria-hidden="true">{{ link.icon }}</mat-icon>
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+    <button mat-button class="topbar__logout" (click)="logout()">Cerrar sesión</button>
+  }
+</mat-toolbar>
+
+<main class="content">
+  <router-outlet></router-outlet>
+</main>

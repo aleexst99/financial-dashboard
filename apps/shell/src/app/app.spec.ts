@@ -21,11 +21,20 @@ describe('App', () => {
     store = TestBed.inject(MockStore);
   });
 
-  it('shows navigation links', () => {
+  it('hides the navigation when not authenticated', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('nav')).toBeNull();
+  });
+
+  it('shows navigation links when authenticated', () => {
+    store.overrideSelector(selectIsAuthenticated, true);
+    store.refreshState();
+
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('Ir a Dashboard');
+    expect(compiled.textContent).toContain('Transacciones');
   });
 
   it('hides the logout button when not authenticated', () => {

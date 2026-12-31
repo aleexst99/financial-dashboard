@@ -1,4 +1,6 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, isDevMode, inject, provideAppInitializer } from '@angular/core';
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners, isDevMode, inject, provideAppInitializer } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideStore, Store } from '@ngrx/store';
@@ -10,9 +12,12 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { AuthEffects } from './store/auth/auth.effects';
 import { AuthActions } from './store/auth/auth.actions';
 
+registerLocaleData(localeEs);
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    { provide: LOCALE_ID, useValue: 'es' },
     provideRouter(appRoutes),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideStore({

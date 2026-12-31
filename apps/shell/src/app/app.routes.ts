@@ -3,6 +3,7 @@ import { loadRemoteModule } from '@angular-architects/native-federation';
 import { authGuard } from './auth.guard';
 
 export const appRoutes: Route[] = [
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'login',
     loadComponent: () => import('./login/login').then((m) => m.Login),

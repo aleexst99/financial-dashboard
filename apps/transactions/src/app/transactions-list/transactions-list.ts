@@ -4,11 +4,26 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { combineLatest, debounceTime, startWith, switchMap, Subject } from 'rxjs';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { TransactionsApiService, Transaction } from '@financial-dashboard/shared-transactions';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-transactions-list',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, ScrollingModule],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    ReactiveFormsModule,
+    ScrollingModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatSelectModule,
+  ],
   templateUrl: './transactions-list.html',
   styleUrl: './transactions-list.scss',
 })
