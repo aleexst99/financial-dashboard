@@ -20,12 +20,18 @@ export class AuthApiService {
   }
 
   me(token: string): Observable<MeResponse> {
-    return this.http.get<MeResponse>(`${this.baseUrl}/me`, {
-      headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
-    });
+    return this.http.get<MeResponse>(`${this.baseUrl}/me`, bearer(token));
   }
 
-  logout(): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/logout`, {});
+  refresh(refreshToken: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.baseUrl}/refresh`, {}, bearer(refreshToken));
   }
+
+  logout(token: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/logout`, {}, bearer(token));
+  }
+}
+
+function bearer(token: string) {
+  return { headers: new HttpHeaders({ Authorization: `Bearer ${token}` }) };
 }
