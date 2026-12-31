@@ -33,7 +33,7 @@ It is a portfolio project focused on architecture: independent frontends that ar
 - **Remotes loaded at runtime** from a manifest, so each one can be deployed without rebuilding the shell.
 - **Communication through an event bus.** When `transactions` creates a transaction, the shell shows a notification, and neither imports the other.
 - **Session state with NgRx** (Store and Effects). The guard waits for the saved session to be checked before it redirects, so reloading a page does not send you to the login.
-- **Refresh token rotation in the API.** Each refresh issues a new pair of tokens, and only a hash of the refresh token is stored. bcrypt only reads the first 72 bytes of its input, and two JWTs of the same user can start with the same 72, so the token goes through SHA-256 first. Without that step, an old token could be accepted as the current one.
+- **One session per device.** Each sign-in creates its own session with its own refresh token, so signing in or out on one device does not affect the others. Each token works only once: the API checks it and replaces it in a single `UPDATE`, so two simultaneous requests can never both succeed. Only a SHA-256 hash is stored. A slow hash like bcrypt protects passwords because people choose guessable ones; a signed token is not guessable.
 - **Automatic token renewal in the shell.** When a request gets a 401, an interceptor renews the access token and repeats the request once. The API accepts each refresh token only once, so requests that fail together share a single refresh, and the tokens live only in `localStorage`, so every tab uses the latest one. Only a rejected refresh token closes the session; a network failure does not.
 - **Cold starts handled.** The API sleeps on Render's free plan. The app wakes it up when the login opens, tells the user and retries, but never repeats a request that creates data.
 - **Local and production settings by build.** Production builds replace the API URL and the federation manifest through Angular's `fileReplacements`, so nothing has to be edited by hand.
@@ -50,7 +50,7 @@ All routes are under `/api`. The interactive documentation is at `/api/docs`.
 | `POST /auth/register` | Create an account | No |
 | `POST /auth/login` | Get access and refresh tokens | No |
 | `POST /auth/refresh` | Rotate the tokens | Refresh token |
-| `POST /auth/logout` | Invalidate the refresh token | Yes |
+| `POST /auth/logout` | Close the session of this device | Yes |
 | `GET /auth/me` | Current user | Yes |
 | `GET /users/me` | Read the profile | Yes |
 | `PATCH /users/me` | Update the name | Yes |
@@ -111,16 +111,17 @@ curl -X POST http://localhost:3000/api/auth/register \
 ```bash
 npx nx run-many -t test     # all projects
 npx nx test shell           # one project
+npm run e2e                 # end to end, with the whole application running
 ```
 
-Unit tests use Jest and Angular Testing Library. GitHub Actions runs the tests and builds every project on each push and pull request to `main` and `dev`.
+Unit tests use Jest and Angular Testing Library. The end-to-end tests use Playwright with a real API and database: they add an expense and check the balance, and keep two devices signed in at once. They need Google Chrome and the database (`docker compose up -d postgres`), with nothing else on port 3000, because they start their own API.
+
+GitHub Actions runs all the tests and builds every project on each push and pull request to `main` and `dev`.
 
 ## Next steps
 
 - Registration screen.
-- One refresh token per device. The API stores one per user, so signing in on another device ends the previous session when its access token expires.
 - Move the refresh token from `localStorage` to an `HttpOnly` cookie, out of reach of scripts.
-- End-to-end tests; the current ones are the generated examples.
 
 ## Stack
 

@@ -7,6 +7,7 @@
     "migration:run": "TS_NODE_PROJECT=apps/api/tsconfig.app.json typeorm-ts-node-commonjs migration:run -d apps/api/src/data-source.ts",
     "migration:revert": "TS_NODE_PROJECT=apps/api/tsconfig.app.json typeorm-ts-node-commonjs migration:revert -d apps/api/src/data-source.ts",
     "migration:create": "typeorm-ts-node-commonjs migration:create",
+    "e2e": "nx e2e shell-e2e",
     "seed:demo": "node tools/seed-demo.mjs"
   },
   "private": true,

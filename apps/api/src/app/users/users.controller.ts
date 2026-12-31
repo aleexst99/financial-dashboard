@@ -11,7 +11,8 @@ export class UsersController {
 
   @Get('me')
   getProfile(@Req() req) {
-    return req.user;
+    const { id, email, name } = req.user;
+    return { id, email, name };
   }
 
   @Patch('me')

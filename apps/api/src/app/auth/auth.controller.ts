@@ -23,20 +23,21 @@ export class AuthController {
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
   getProfile(@Req() req) {
-    return req.user;
+    const { id, email, name } = req.user;
+    return { id, email, name };
   }
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard('jwt-refresh'))
   refresh(@Req() req) {
-    return this.authService.refreshTokens(req.user.sub, req.user.refreshToken);
+    return this.authService.refreshTokens(req.user.sub, req.user.sid, req.user.refreshToken);
   }
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard('jwt'))
   logout(@Req() req) {
-    return this.authService.logout(req.user.id);
+    return this.authService.logout(req.user.id, req.user.sessionId);
   }
 }

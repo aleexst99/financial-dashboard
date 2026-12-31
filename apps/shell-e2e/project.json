@@ -6,6 +6,15 @@
   "implicitDependencies": [
     "shell"
   ],
-  "// targets": "to see all targets run: nx show project shell-e2e --web",
-  "targets": {}
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "cwd": "apps/shell-e2e",
+        "command": "playwright test"
+      }
+    }
+  }
 }
