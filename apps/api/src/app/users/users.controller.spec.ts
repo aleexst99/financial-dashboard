@@ -33,7 +33,6 @@ describe('UsersController', () => {
       email: 'test@test.com',
       name: 'Test',
       password: 'hashed-should-not-leak',
-      hashedRefreshToken: 'should-not-leak-either',
     });
 
     const req = { user: { id: '1' } };
@@ -41,6 +40,5 @@ describe('UsersController', () => {
 
     expect(result).toEqual({ id: '1', email: 'test@test.com', name: 'Test' });
     expect(result).not.toHaveProperty('password');
-    expect(result).not.toHaveProperty('hashedRefreshToken');
   });
 });

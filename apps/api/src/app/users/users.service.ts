@@ -2,7 +2,6 @@ import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/co
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import * as crypto from 'crypto';
 import { UserEntity } from './entities/user.entity';
 
 @Injectable()
@@ -56,21 +55,5 @@ export class UsersService {
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     await this.usersRepository.update(userId, { password: hashedPassword });
-  }
-
-  async setRefreshToken(userId: string, refreshToken: string | null): Promise<void> {
-    const hashedRefreshToken = refreshToken
-      ? await bcrypt.hash(this.preHash(refreshToken), 10)
-      : null;
-
-    await this.usersRepository.update(userId, { hashedRefreshToken });
-  }
-
-  async validateRefreshToken(refreshToken: string, storedHash: string): Promise<boolean> {
-    return bcrypt.compare(this.preHash(refreshToken), storedHash);
-  }
-
-  private preHash(value: string): string {
-    return crypto.createHash('sha256').update(value).digest('hex');
   }
 }

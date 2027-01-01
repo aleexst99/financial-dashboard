@@ -15,7 +15,7 @@ export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh'
     });
   }
 
-  validate(req: Request, payload: { sub: string; email: string }) {
+  validate(req: Request, payload: { sub: string; email: string; sid?: string }) {
     const refreshToken = ExtractJwt.fromAuthHeaderAsBearerToken()(req) as string;
     return { ...payload, refreshToken };
   }

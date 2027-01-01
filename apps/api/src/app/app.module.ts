@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UserEntity } from './users/entities/user.entity';
 import { UsersModule } from './users/users.module';
+import { SessionEntity } from './auth/entities/session.entity';
 import { AuthModule } from './auth/auth.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { TransactionEntity } from './transactions/entities/transaction.entity';
@@ -26,7 +27,7 @@ import { TransactionEntity } from './transactions/entities/transaction.entity';
           username: configService.get<string>('DB_USERNAME'),
           password: configService.get<string>('DB_PASSWORD'),
           database: configService.get<string>('DB_NAME'),
-          entities: [UserEntity, TransactionEntity],
+          entities: [UserEntity, SessionEntity, TransactionEntity],
           synchronize: false,
           ssl: useSsl,
           extra: useSsl ? { ssl: { rejectUnauthorized: false } } : {},
